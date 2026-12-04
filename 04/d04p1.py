@@ -23,7 +23,6 @@ def mainFunction(lines):
         sum += findSequence(line)
     print(sum)
 
-#TODO some sort of sliding window by matching chunks?
 def findSequence(line):
     chars = set(line)
     if "?" in chars:
@@ -34,7 +33,6 @@ def findSequence(line):
         permutations = list(product(chars, repeat=sequenceLength))
         for sequence in permutations:
             if sequenceMatches(line, sequence):
-                print(line, sequence)
                 return len(sequence)
     print(f"Nothing found for {line}")
 
