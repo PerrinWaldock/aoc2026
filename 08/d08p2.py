@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import math
 from functools import cache
 from collections import namedtuple, Counter, deque
 from tqdm import tqdm
@@ -37,16 +38,23 @@ def getParameters(lines):
     return seed, start + OFFSET, length
 
 def getPassword(seed, start, length):
-    chars = [c for c in seed]
-    n = 1
-    while len(chars) < start + length:
-        for i in range(n, 0, -1):
-            chars.append(chars[n+i-2])
-        n += 1
-    print(''.join(chars))
-    return ''.join(chars[start-1:start-1+length])
+    positions = [start + x for x in range(length)]
+    indices = [getCharPosition(len(seed), n) for n in positions]
+    chars = [seed[i-1] for i in indices]
+    return ''.join(chars)
 
-#TODO look for repeats?
+#most of the letters aren't important. Skip them. Only populate the ones that are needed with recursion.
+def getCharPosition(seedSize, n):
+    if n <= seedSize:
+        return n
+    b = findBlock(seedSize, n)
+    blockEnd = b * (b + 1) // 2 + seedSize
+    blockPosition = blockEnd - n
+    newn = b + blockPosition
+    return getCharPosition(seedSize, newn)
+
+def findBlock(seedSize, n):
+    return int(math.ceil((np.sqrt(1 + 8*(n - seedSize)) - 1)/2))
 
 if __name__ == "__main__":
     main()
